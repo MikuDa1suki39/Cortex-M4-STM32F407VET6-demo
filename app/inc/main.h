@@ -4,6 +4,8 @@
 #include <stdlib.h>
 
 #include "stm32f4xx.h" // Device header
+#include "FreeRTOS.h"
+#include "task.h"
 #include "shell.h"
 #include "elog.h"
 #include "ringbuffer8.h"
@@ -16,6 +18,7 @@
 
 
 #include "led.h"
+#include "key.h"
 #include "usart.h"
 #include "timer.h"
 #include "rtc.h"
