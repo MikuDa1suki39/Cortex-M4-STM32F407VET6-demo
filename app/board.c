@@ -1,6 +1,7 @@
 #include "stm32f4xx.h" // Device header
 
 #include "led.h"
+#include "key.h"
 
 const led_t led0 =
     {
@@ -27,9 +28,26 @@ const led_t led2 = {
     .off = Bit_SET,
 };
 
+const key_desc_t key4 = {
+    .port = GPIOE,
+    .pin = GPIO_Pin_0,
+    .extiport = EXTI_PortSourceGPIOE,
+    .extipin = EXTI_PinSource0,
+    .extiline = EXTI_Line0,
+};
+
+const key_desc_t key3 = {
+    .port = GPIOE,
+    .pin = GPIO_Pin_1,
+    .extiport = EXTI_PortSourceGPIOE,
+    .extipin = EXTI_PinSource1,
+    .extiline = EXTI_Line1,
+};
+
 void board_init(void)
 {
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_SYSCFG, ENABLE);
 
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);

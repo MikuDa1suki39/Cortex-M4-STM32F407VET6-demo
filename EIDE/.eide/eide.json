@@ -85,6 +85,12 @@
           },
           {
             "path": "../driver/timer.h"
+          },
+          {
+            "path": "../driver/key.c"
+          },
+          {
+            "path": "../driver/key.h"
           }
         ],
         "folders": [
@@ -350,6 +356,39 @@
               }
             ],
             "folders": []
+          },
+          {
+            "name": "freertos",
+            "files": [
+              {
+                "path": "../third_lib/freertos/croutine.c"
+              },
+              {
+                "path": "../third_lib/freertos/event_groups.c"
+              },
+              {
+                "path": "../third_lib/freertos/list.c"
+              },
+              {
+                "path": "../third_lib/freertos/queue.c"
+              },
+              {
+                "path": "../third_lib/freertos/stream_buffer.c"
+              },
+              {
+                "path": "../third_lib/freertos/tasks.c"
+              },
+              {
+                "path": "../third_lib/freertos/timers.c"
+              },
+              {
+                "path": "../third_lib/freertos/portable/RVDS/ARM_CM4F/port.c"
+              },
+              {
+                "path": "../third_lib/freertos/heap_4.c"
+              }
+            ],
+            "folders": []
           }
         ]
       }
@@ -526,7 +565,8 @@
           "../third_lib/tlsf",
           "../third_lib/easylogger",
           "../driver/dht11",
-          "../driver/lcd"
+          "../driver/lcd",
+          "../third_lib/freertos/include"
         ],
         "libList": [],
         "defineList": [
