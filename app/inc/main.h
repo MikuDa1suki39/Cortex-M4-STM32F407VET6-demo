@@ -6,6 +6,8 @@
 #include "stm32f4xx.h" // Device header
 #include "FreeRTOS.h"
 #include "task.h"
+#include "queue.h"
+#include "semphr.h"
 #include "shell.h"
 #include "elog.h"
 #include "ringbuffer8.h"
@@ -16,9 +18,9 @@
 #include "dht11.h"
 #include "lcd.h"
 
-
 #include "led.h"
 #include "key.h"
 #include "usart.h"
 #include "timer.h"
 #include "rtc.h"
+#include "at24c_i2c.h"

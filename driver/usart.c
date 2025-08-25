@@ -54,7 +54,7 @@ static void usart_nvic(void)
     memset(&NVIC_InitStructure, 0, sizeof(NVIC_InitTypeDef));
     NVIC_InitStructure.NVIC_IRQChannel = DMA2_Stream7_IRQn;
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 7;
     NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
 
     NVIC_Init(&NVIC_InitStructure);
