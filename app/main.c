@@ -1,62 +1,36 @@
 #include "main.h"
 
-#define EEROM_SN_OFFSET 0
-#define EEROM_BOOT_COUNT 32
+static void main_init(void *parameter)
+{
+	borad_func_init();
+
+	ui_init();
+
+	welcome_page_display();
+
+	printf("current app version:v1.0\n");
+
+	wifi_init();
+	wifi_page_display();
+	wifi_wait_connet();
+
+	main_page_display();
+	main_loop_init();
+
+	vTaskDelete(NULL);
+}
 
 int main(void)
 {
 	board_init();
-	usart_init();
-	
-	at24c_init();
 
-	const char default_sn[] = "at24_1234";
-	char sn[17];
+	workqueue_init();
 
-	if (at24c_page_read(0, (uint8_t *)sn, 17))
-	{
-		if (memcmp(default_sn, sn, 5) == 0)
-		{
-			printf("board sn:%s\r\n", sn);
-		}
-		else
-		{
-			if (!at24c_page_write(EEROM_SN_OFFSET, (uint8_t *)default_sn, sizeof(default_sn)))
-			{
-				printf("writefail!\r\n");
-			}
-		}
-	}
-	else
-	{
-		printf("readfail!\r\n");
-	}
+	xTaskCreate(main_init, "main_init", 1024, NULL, 9, NULL);
 
-	union
-	{
-		uint32_t value;
-		uint8_t data[4];
-	} boot_count;
-
-	if (at24c_page_read(EEROM_BOOT_COUNT, boot_count.data, sizeof(boot_count)))
-	{
-		if (boot_count.value < 100 * 10000)
-		{
-			boot_count.value++;
-		}
-		else
-		{
-			boot_count.value = 0;
-		}
-		at24c_page_write(EEROM_BOOT_COUNT, boot_count.data, sizeof(boot_count));
-		printf("boot count%s\r\n", boot_count.value);
-	}
-	else
-	{
-		printf("erromfail!\r\n");
-	}
-	
+	vTaskStartScheduler();
 	while (1)
 	{
+		;
 	}
 }
