@@ -7,7 +7,7 @@
 #include "stm32f4xx.h"
 
 #include "key.h"
-#include "delay.h"
+#include "cpu_tick.h"
 
 static key_press_callback_t key_press_callback;
 
@@ -16,7 +16,7 @@ static const key_desc_t *key_descriptors[MAX_KEYS];
 static uint32_t count_trailing_zeros(uint32_t value)
 {
     if (value == 0)
-        return 0; // å®‰å…¨å¤„ç†
+        return 0; // °²È«´¦Àí
 
     uint32_t count = 0;
     while ((value & 1) == 0)
@@ -61,13 +61,13 @@ static void key_nvic(uint8_t irq_channel)
     NVIC_Init(&NVIC_InitStructure);
 }
 
-// æ³¨å†ŒæŒ‰é”®åˆ°å…¨å±€æ•°ç»„
+// ×¢²á°´¼üµ½È«¾ÖÊı×é
 void key_init(const key_desc_t *desc)
 {
     key_io(desc);
     key_exti(desc);
 
-    // æ ¹æ®ä¸­æ–­çº¿å·ç¡®å®šNVICé€šé“
+    // ¸ù¾İÖĞ¶ÏÏßºÅÈ·¶¨NVICÍ¨µÀ
     uint8_t irq_channel;
     switch (desc->extiline)
     {
@@ -78,12 +78,12 @@ void key_init(const key_desc_t *desc)
         irq_channel = EXTI1_IRQn;
         break;
     default:
-        return; // ä¸æ”¯æŒçš„çº¿è·¯
+        return; // ²»Ö§³ÖµÄÏßÂ·
     }
     key_nvic(irq_channel);
 
-    // æ³¨å†Œæè¿°ç¬¦ï¼šç”¨ä¸­æ–­çº¿ä½œä¸ºæ•°ç»„ç´¢å¼•
-    uint32_t line_index = count_trailing_zeros(desc->extiline); // è®¡ç®—ä¸­æ–­çº¿å·ï¼ˆ0-15ï¼‰
+    // ×¢²áÃèÊö·û£ºÓÃÖĞ¶ÏÏß×÷ÎªÊı×éË÷Òı
+    uint32_t line_index = count_trailing_zeros(desc->extiline); // ¼ÆËãÖĞ¶ÏÏßºÅ£¨0-15£©
     if (line_index < MAX_KEYS)
     {
         key_descriptors[line_index] = desc;
@@ -115,12 +115,12 @@ static void handle_key_interrupt(uint32_t line)
     {
         if (key_press(desc))
         {
-            delay_ms(10);
+            cpu_delay_ms(10);
             if (key_press(desc) && key_press_callback)
             {
                 key_press_callback(desc);
                 wait_key(desc);
-                delay_ms(10);
+                cpu_delay_ms(10);
             }
         }
         EXTI_ClearITPendingBit(line);

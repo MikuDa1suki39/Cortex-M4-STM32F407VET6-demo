@@ -3,7 +3,7 @@
 int fputc(int ch, FILE *f)
 {
     while ((USART1->SR & 0X40) == 0)
-        ; // å¾ªç¯å‘é€,ç›´åˆ°å‘é€å®Œæ¯•
+        ; // Ñ­»··¢ËÍ,Ö±µ½·¢ËÍÍê±Ï
     USART1->DR = (uint8_t)ch;
     return ch;
 }

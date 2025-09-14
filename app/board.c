@@ -1,7 +1,5 @@
 #include "stm32f4xx.h" // Device header
-
-#include "led.h"
-#include "key.h"
+#include "main.h"
 
 const led_t led0 =
     {
@@ -50,23 +48,42 @@ void board_init(void)
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_SYSCFG, ENABLE);
 
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE);
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOD, ENABLE);
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOE, ENABLE);
 
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1, ENABLE);
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART2, ENABLE);
 
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA2, ENABLE);
 
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);
 
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_I2C1, ENABLE);
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_SPI2, ENABLE);
 
-    // 鍚敤PWR鍜屽浠藉煙鏃堕挓
+    // 启用PWR和备份域时钟
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
     PWR_BackupAccessCmd(ENABLE);
 
-    // 閰嶇疆LSE鏃堕挓
+    // 配置LSE时钟
     RCC_LSEConfig(RCC_LSE_ON);
     while (RCC_GetFlagStatus(RCC_FLAG_LSERDY) == RESET)
-        ; // 绛夊緟LSE灏辩华
+        ; // 等待LSE就绪
+    RCC_RTCCLKConfig(RCC_RTCCLKSource_LSE);
+}
+
+void borad_func_init(void)
+{
+    board_init();
+    cpu_tick_init();
+    usart_init();
+
+    printf("[SYS] Build Date: %s %s\n", __DATE__, __TIME__);
+
+    esp_at_init();
+
+    rtc_init();
+    st7789_init();
 }

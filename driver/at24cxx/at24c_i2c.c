@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include "stm32f4xx.h" // Device header
-#include "delay.h"
+#include "cpu_tick.h"
 
 #define AT24C02_PAGE_SIZE 128
 #define AT24C_address 0xA0
@@ -43,7 +43,7 @@ void at24c_init(void)
         uint32_t timeout = TIMEOUT;                         \
         while (!I2C_CheckEvent(I2C1, EVENT) && timeout > 0) \
         {                                                   \
-            delay_ms(10);                                   \
+            cpu_delay_ms(10);                               \
             timeout -= 10;                                  \
         }                                                   \
         if (timeout <= 0)                                   \
@@ -130,14 +130,14 @@ bool at24c_ramdom_write(uint8_t ramaddress, uint8_t data[], uint32_t length)
 
     while (length > 0)
     {
-        if (at24c_page_write(ramaddress, data, write_size) == false) // è¿›è¡Œé¡µå†™æ“ä½œ
+        if (at24c_page_write(ramaddress, data, write_size) == false) // ½øĞĞÒ³Ğ´²Ù×÷
             return false;
         ramaddress += write_size;
         data += write_size;
         length -= write_size;
         write_size = length < AT24C02_PAGE_SIZE ? length : AT24C02_PAGE_SIZE;
 
-        delay_ms(10); // ç­‰å¾…é¡µå†™å®Œæˆï¼Œç„¶åå†™ä¸‹ä¸€é¡µ
+        cpu_delay_ms(10); // µÈ´ıÒ³Ğ´Íê³É£¬È»ºóĞ´ÏÂÒ»Ò³
     }
 
     return true;

@@ -86,24 +86,24 @@ void usart_send_data_async(uint8_t *data, uint16_t lenth)
 
     DMA_InitTypeDef DMA_InitStructure;
     memset(&DMA_InitStructure, 0, sizeof(DMA_InitTypeDef));
-    DMA_InitStructure.DMA_Channel = DMA_Channel_4;                          // USART1çš„TXæ˜¯é€šé“4é‡Œçš„7æ•°æ®æµ
-    DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART1->DR;       // å¤–è®¾åœ°å€ä¸ºUSART1æ•°æ®å¯„å­˜å™¨
-    DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)data;                 // å†…å­˜åœ°å€ä¸ºNULLï¼Œå®é™…ä½¿ç”¨æ—¶éœ€è¦è®¾ç½®
-    DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;                 // æ•°æ®ä¼ è¾“æ–¹å‘ä¸ºå†…å­˜åˆ°å¤–è®¾
-    DMA_InitStructure.DMA_BufferSize = lenth;                               // æ•°æ®ç¼“å†²åŒºå¤§å°ï¼Œå®é™…ä½¿ç”¨æ—¶éœ€è¦è®¾ç½®
-    DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;        // å¤–è®¾åœ°å€ä¸è‡ªå¢
-    DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;                 // å†…å­˜åœ°å€è‡ªå¢
-    DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte; // å¤–è®¾æ•°æ®å¤§å°ä¸ºå­—èŠ‚
-    DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;         // å†…å­˜æ•°æ®å¤§å°ä¸ºå­—èŠ‚
-    DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;                           // DMAå·¥ä½œæ¨¡å¼ä¸ºæ™®é€šæ¨¡å¼
-    DMA_InitStructure.DMA_Priority = DMA_Priority_Medium;                   // DMAä¼˜å…ˆçº§ä¸ºä¸­ç­‰
-    // DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Enable;                   // FIFOæ¨¡å¼
-    // DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_1QuarterFull;   // FIFOé˜ˆå€¼ä¸º1/4æ»¡
-    // DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;             // å†…å­˜çªå‘ä¼ è¾“ä¸ºå•æ¬¡ä¼ è¾“
-    // DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;     // å¤–è®¾çªå‘ä¼ è¾“ä¸ºå•æ¬¡ä¼ è¾“
+    DMA_InitStructure.DMA_Channel = DMA_Channel_4;                          // USART1µÄTXÊÇÍ¨µÀ4ÀïµÄ7Êı¾İÁ÷
+    DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART1->DR;       // ÍâÉèµØÖ·ÎªUSART1Êı¾İ¼Ä´æÆ÷
+    DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)data;                 // ÄÚ´æµØÖ·ÎªNULL£¬Êµ¼ÊÊ¹ÓÃÊ±ĞèÒªÉèÖÃ
+    DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;                 // Êı¾İ´«Êä·½ÏòÎªÄÚ´æµ½ÍâÉè
+    DMA_InitStructure.DMA_BufferSize = lenth;                               // Êı¾İ»º³åÇø´óĞ¡£¬Êµ¼ÊÊ¹ÓÃÊ±ĞèÒªÉèÖÃ
+    DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;        // ÍâÉèµØÖ·²»×ÔÔö
+    DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;                 // ÄÚ´æµØÖ·×ÔÔö
+    DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte; // ÍâÉèÊı¾İ´óĞ¡Îª×Ö½Ú
+    DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;         // ÄÚ´æÊı¾İ´óĞ¡Îª×Ö½Ú
+    DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;                           // DMA¹¤×÷Ä£Ê½ÎªÆÕÍ¨Ä£Ê½
+    DMA_InitStructure.DMA_Priority = DMA_Priority_Medium;                   // DMAÓÅÏÈ¼¶ÎªÖĞµÈ
+    // DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Enable;                   // FIFOÄ£Ê½
+    // DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_1QuarterFull;   // FIFOãĞÖµÎª1/4Âú
+    // DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;             // ÄÚ´æÍ»·¢´«ÊäÎªµ¥´Î´«Êä
+    // DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;     // ÍâÉèÍ»·¢´«ÊäÎªµ¥´Î´«Êä
 
-    DMA_Init(DMA2_Stream7, &DMA_InitStructure);    // USART1çš„TXä½¿ç”¨DMA2çš„Stream7
-    DMA_ITConfig(DMA2_Stream7, DMA_IT_TC, ENABLE); // ä½¿èƒ½DMAä¼ è¾“å®Œæˆä¸­æ–­
+    DMA_Init(DMA2_Stream7, &DMA_InitStructure);    // USART1µÄTXÊ¹ÓÃDMA2µÄStream7
+    DMA_ITConfig(DMA2_Stream7, DMA_IT_TC, ENABLE); // Ê¹ÄÜDMA´«ÊäÍê³ÉÖĞ¶Ï
     DMA_Cmd(DMA2_Stream7, ENABLE);
 }
 

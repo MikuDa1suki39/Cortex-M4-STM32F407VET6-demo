@@ -16,4 +16,6 @@ extern const key_desc_t key4;
 
 void board_init(void);
 
+void borad_func_init(void);
+
 #endif // ! BROAD_H
