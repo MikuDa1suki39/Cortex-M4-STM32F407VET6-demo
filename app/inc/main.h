@@ -16,8 +16,8 @@
 #include "board.h"
 #include "delay.h"
 #include "dht11.h"
-#include "lcd.h"
 #include "at24c_i2c.h"
+#include "st7789.h"
 
 
 #include "led.h"

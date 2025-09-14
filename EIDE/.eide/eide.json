@@ -53,6 +53,90 @@
               }
             ],
             "folders": []
+          },
+          {
+            "name": "font",
+            "files": [
+              {
+                "path": "../app/font/font.h"
+              },
+              {
+                "path": "../app/font/font16_maple.c"
+              },
+              {
+                "path": "../app/font/font20_maple_bold.c"
+              },
+              {
+                "path": "../app/font/font24_maple_bold.c"
+              },
+              {
+                "path": "../app/font/font24_maple_semibold.c"
+              },
+              {
+                "path": "../app/font/font32_maple_bold.c"
+              },
+              {
+                "path": "../app/font/font54_maple_bold.c"
+              },
+              {
+                "path": "../app/font/font54_maple_semibold.c"
+              },
+              {
+                "path": "../app/font/font64_maple_extrabold.c"
+              },
+              {
+                "path": "../app/font/font76_maple_extrabold.c"
+              }
+            ],
+            "folders": []
+          },
+          {
+            "name": "image",
+            "files": [
+              {
+                "path": "../app/image/icon_duoyun.c"
+              },
+              {
+                "path": "../app/image/icon_leizhenyu.c"
+              },
+              {
+                "path": "../app/image/icon_na.c"
+              },
+              {
+                "path": "../app/image/icon_qing.c"
+              },
+              {
+                "path": "../app/image/icon_wenduji.c"
+              },
+              {
+                "path": "../app/image/icon_wifi.c"
+              },
+              {
+                "path": "../app/image/icon_yintian.c"
+              },
+              {
+                "path": "../app/image/icon_yueliang.c"
+              },
+              {
+                "path": "../app/image/icon_zhongxue.c"
+              },
+              {
+                "path": "../app/image/icon_zhongyu.c"
+              },
+              {
+                "path": "../app/image/image.h"
+              },
+              {
+                "path": "../app/image/img_error.c"
+              },
+              {
+                "path": "../app/image/img_meihua.c"
+              },
+              {
+                "path": "../app/image/img_wifi.c"
+              }
+            ],
+            "folders": []
           }
         ]
       },
@@ -110,21 +194,6 @@
             "folders": []
           },
           {
-            "name": "lcd",
-            "files": [
-              {
-                "path": "../driver/lcd/FONT.H"
-              },
-              {
-                "path": "../driver/lcd/lcd.c"
-              },
-              {
-                "path": "../driver/lcd/lcd.h"
-              }
-            ],
-            "folders": []
-          },
-          {
             "name": "at24cxx",
             "files": [
               {
@@ -132,6 +201,18 @@
               },
               {
                 "path": "../driver/at24cxx/at24c_i2c.h"
+              }
+            ],
+            "folders": []
+          },
+          {
+            "name": "lcd_st7789",
+            "files": [
+              {
+                "path": "../driver/lcd_st7789/st7789.c"
+              },
+              {
+                "path": "../driver/lcd_st7789/st7789.h"
               }
             ],
             "folders": []
@@ -1131,7 +1212,9 @@
   },
   "targets": {
     "Target 1": {
-      "excludeList": [],
+      "excludeList": [
+        "<virtual_root>/driver/lcd"
+      ],
       "toolchain": "AC5",
       "compileConfig": {
         "cpuType": "Cortex-M4",
@@ -1296,9 +1379,11 @@
           "../third_lib/lvgl",
           "../third_lib/lvgl/src",
           "../driver/dht11",
-          "../driver/lcd",
           "../third_lib/tlsf",
-          "../driver/at24cxx"
+          "../driver/at24cxx",
+          "../driver/lcd_st7789",
+          "../app/font",
+          "../app/image"
         ],
         "libList": [],
         "defineList": [
