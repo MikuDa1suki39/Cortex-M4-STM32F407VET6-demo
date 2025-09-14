@@ -1,7 +1,5 @@
 #include "stm32f4xx.h" // Device header
-
-#include "led.h"
-#include "key.h"
+#include "main.h"
 
 const led_t led0 =
     {
@@ -50,23 +48,60 @@ void board_init(void)
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_SYSCFG, ENABLE);
 
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE);
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOD, ENABLE);
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOE, ENABLE);
 
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1, ENABLE);
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART2, ENABLE);
 
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA1, ENABLE);
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA2, ENABLE);
 
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM6, ENABLE);
 
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_I2C1, ENABLE);
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_SPI2, ENABLE);
 
-    // 鍚敤PWR鍜屽浠藉煙鏃堕挓
+    // 启用PWR和备份域时钟
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
     PWR_BackupAccessCmd(ENABLE);
 
-    // 閰嶇疆LSE鏃堕挓
+    // 配置LSE时钟
     RCC_LSEConfig(RCC_LSE_ON);
     while (RCC_GetFlagStatus(RCC_FLAG_LSERDY) == RESET)
-        ; // 绛夊緟LSE灏辩华
+        ; // 等待LSE就绪
+    RCC_RTCCLKConfig(RCC_RTCCLKSource_LSE);
+}
+
+void borad_func_init(void)
+{
+    tim_delay_init();
+    usart_init();
+
+    printf("[SYS] Build Date: %s %s\r\n", __DATE__, __TIME__);
+    printf("SysTick Priority: %lu\r\n", NVIC_GetPriority(SysTick_IRQn));
+    printf("PendSV Priority: %lu\r\n", NVIC_GetPriority(PendSV_IRQn));
+
+    rtc_init();
+}
+
+void vAssertCalled(const char *file, int line)
+{
+    portDISABLE_INTERRUPTS();
+    printf("Assert Called: %s(%d)\n", file, line);
+}
+
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
+{
+    printf("Stack Overflowed: %s\n", pcTaskName);
+    configASSERT(0);
+}
+
+void vApplicationMallocFailedHook(void)
+{
+    printf("Malloc Failed\n");
+    configASSERT(0);
 }

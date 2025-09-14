@@ -3,11 +3,14 @@
 #include "string.h"
 
 #include <stm32f4xx.h>
+#include "FreeRTOS.h"
+#include "semphr.h"
 
 #include "usart.h"
 
+static SemaphoreHandle_t write_async_semaphore;
+
 static receivecallback_t receive_callback;
-static sendcompletecallback_t sendcomplete_callback;
 
 static void usart_gpio(void)
 {
@@ -37,8 +40,31 @@ static void usart_usart(void)
     USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
 
     USART_Init(USART1, &USART_InitStructure);
+    USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
     USART_DMACmd(USART1, USART_DMAReq_Tx, ENABLE);
     USART_Cmd(USART1, ENABLE);
+}
+
+static void usart_dma(void)
+{
+
+    DMA_InitTypeDef DMA_InitStructure;
+    memset(&DMA_InitStructure, 0, sizeof(DMA_InitTypeDef));
+    DMA_InitStructure.DMA_Channel = DMA_Channel_4;                          
+    DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART1->DR;       // ÍâÉèµØÖ·ÎªUSART1Êı¾İ¼Ä´æÆ÷
+    DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;                 // Êı¾İ´«Êä·½ÏòÎªÄÚ´æµ½ÍâÉè
+    DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;        // ÍâÉèµØÖ·²»×ÔÔö
+    DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;                 // ÄÚ´æµØÖ·×ÔÔö
+    DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte; // ÍâÉèÊı¾İ´óĞ¡Îª×Ö½Ú
+    DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;                           // DMA¹¤×÷Ä£Ê½ÎªÆÕÍ¨Ä£Ê½
+    DMA_InitStructure.DMA_Priority = DMA_Priority_Low;                     
+    DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Enable;                   // FIFOÄ£Ê½
+    DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_Full;           // FIFOãĞÖµÎª
+    DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_INC8;               // ÄÚ´æÍ»·¢´«ÊäÎªµ¥´Î´«Êä
+    DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;     // ÍâÉèÍ»·¢´«ÊäÎªµ¥´Î´«Êä
+
+    DMA_ITConfig(DMA2_Stream7, DMA_IT_TC, ENABLE); // Ê¹ÄÜDMA´«ÊäÍê³ÉÖĞ¶Ï
+    DMA_Init(DMA2_Stream7, &DMA_InitStructure); // USART1µÄTXÊ¹ÓÃDMA2µÄStream7
 }
 
 static void usart_nvic(void)
@@ -47,25 +73,26 @@ static void usart_nvic(void)
     memset(&NVIC_InitStructure, 0, sizeof(NVIC_InitTypeDef));
     NVIC_InitStructure.NVIC_IRQChannel = USART1_IRQn;
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 5;
     NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
     NVIC_Init(&NVIC_InitStructure);
 
-    memset(&NVIC_InitStructure, 0, sizeof(NVIC_InitTypeDef));
     NVIC_InitStructure.NVIC_IRQChannel = DMA2_Stream7_IRQn;
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 7;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 5;
     NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
-
     NVIC_Init(&NVIC_InitStructure);
-    USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
 }
 
 void usart_init(void)
 {
-    usart_gpio();
+    write_async_semaphore = xSemaphoreCreateBinary();
+    configASSERT(write_async_semaphore);
+
     usart_usart();
+    usart_dma();
     usart_nvic();
+    usart_gpio();
 }
 
 void usart_send_data(uint8_t *data, uint16_t lenth)
@@ -82,35 +109,49 @@ void usart_send_data(uint8_t *data, uint16_t lenth)
 
 void usart_send_data_async(uint8_t *data, uint16_t lenth)
 {
-    DMA_DeInit(DMA2_Stream7);
-
     DMA_InitTypeDef DMA_InitStructure;
     memset(&DMA_InitStructure, 0, sizeof(DMA_InitTypeDef));
-    DMA_InitStructure.DMA_Channel = DMA_Channel_4;                          // USART1çš„TXæ˜¯é€šé“4é‡Œçš„7æ•°æ®æµ
-    DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART1->DR;       // å¤–è®¾åœ°å€ä¸ºUSART1æ•°æ®å¯„å­˜å™¨
-    DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)data;                 // å†…å­˜åœ°å€ä¸ºNULLï¼Œå®é™…ä½¿ç”¨æ—¶éœ€è¦è®¾ç½®
-    DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;                 // æ•°æ®ä¼ è¾“æ–¹å‘ä¸ºå†…å­˜åˆ°å¤–è®¾
-    DMA_InitStructure.DMA_BufferSize = lenth;                               // æ•°æ®ç¼“å†²åŒºå¤§å°ï¼Œå®é™…ä½¿ç”¨æ—¶éœ€è¦è®¾ç½®
-    DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;        // å¤–è®¾åœ°å€ä¸è‡ªå¢
-    DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;                 // å†…å­˜åœ°å€è‡ªå¢
-    DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte; // å¤–è®¾æ•°æ®å¤§å°ä¸ºå­—èŠ‚
-    DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;         // å†…å­˜æ•°æ®å¤§å°ä¸ºå­—èŠ‚
-    DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;                           // DMAå·¥ä½œæ¨¡å¼ä¸ºæ™®é€šæ¨¡å¼
-    DMA_InitStructure.DMA_Priority = DMA_Priority_Medium;                   // DMAä¼˜å…ˆçº§ä¸ºä¸­ç­‰
-    // DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Enable;                   // FIFOæ¨¡å¼
-    // DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_1QuarterFull;   // FIFOé˜ˆå€¼ä¸º1/4æ»¡
-    // DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;             // å†…å­˜çªå‘ä¼ è¾“ä¸ºå•æ¬¡ä¼ è¾“
-    // DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;     // å¤–è®¾çªå‘ä¼ è¾“ä¸ºå•æ¬¡ä¼ è¾“
-
-    DMA_Init(DMA2_Stream7, &DMA_InitStructure);    // USART1çš„TXä½¿ç”¨DMA2çš„Stream7
-    DMA_ITConfig(DMA2_Stream7, DMA_IT_TC, ENABLE); // ä½¿èƒ½DMAä¼ è¾“å®Œæˆä¸­æ–­
+    DMA_InitStructure.DMA_Channel = DMA_Channel_4;                          // USART1µÄTXÊÇÍ¨µÀ4ÀïµÄ7Êı¾İÁ÷
+    DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART1->DR;       // ÍâÉèµØÖ·ÎªUSART1Êı¾İ¼Ä´æÆ÷
+    DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)data;                 // ÄÚ´æµØÖ·ÎªNULL£¬Êµ¼ÊÊ¹ÓÃÊ±ĞèÒªÉèÖÃ
+    DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;                 // Êı¾İ´«Êä·½ÏòÎªÄÚ´æµ½ÍâÉè
+    DMA_InitStructure.DMA_BufferSize = lenth;                               // Êı¾İ»º³åÇø´óĞ¡£¬Êµ¼ÊÊ¹ÓÃÊ±ĞèÒªÉèÖÃ
+    DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;        // ÍâÉèµØÖ·²»×ÔÔö
+    DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;                 // ÄÚ´æµØÖ·×ÔÔö
+    DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte; // ÍâÉèÊı¾İ´óĞ¡Îª×Ö½Ú
+    DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;         // ÄÚ´æÊı¾İ´óĞ¡Îª×Ö½Ú
+    DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;                           // DMA¹¤×÷Ä£Ê½ÎªÆÕÍ¨Ä£Ê½
+    DMA_InitStructure.DMA_Priority = DMA_Priority_Medium;                   // DMAÓÅÏÈ¼¶ÎªÖĞµÈ
+    // DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Enable;                   // FIFOÄ£Ê½
+    // DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_Full;           // FIFOãĞÖµÎª1/4Âú
+    // DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_INC8;               // ÄÚ´æÍ»·¢´«ÊäÎªµ¥´Î´«Êä
+    // DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;     // ÍâÉèÍ»·¢´«ÊäÎªµ¥´Î´«Êä
+    DMA_Init(DMA2_Stream7, &DMA_InitStructure); // USART1µÄTXÊ¹ÓÃDMA2µÄStream7
     DMA_Cmd(DMA2_Stream7, ENABLE);
 }
 
 void usart_send_string(const char *str)
 {
-    uint16_t len = strlen(str);
-    usart_send_data((uint8_t *)str, len);
+    uint32_t lenth = strlen(str);
+    do
+    {
+        uint32_t chunk_size = lenth < 65535 ? lenth : 65535;
+
+        // DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)data; // ÄÚ´æµØÖ·ÎªNULL£¬Êµ¼ÊÊ¹ÓÃÊ±ĞèÒªÉèÖÃ
+        DMA2_Stream7->M0AR = (uint32_t)str;
+        // DMA_InitStructure.DMA_BufferSize = lenth / 2; // Êı¾İ»º³åÇø´óĞ¡£¬Êµ¼ÊÊ¹ÓÃÊ±ĞèÒªÉèÖÃ
+        DMA2_Stream7->NDTR = chunk_size;
+        // DMA_InitStructure.DMA_MemoryInc = spixel ? DMA_MemoryInc_Disable : DMA_MemoryInc_Enable; // ÄÚ´æµØÖ·×ÔÔö
+
+        DMA_Cmd(DMA2_Stream7, ENABLE);
+        xSemaphoreTake(write_async_semaphore, portMAX_DELAY);
+
+        str += chunk_size;
+        lenth -= chunk_size;
+    } while (lenth > 0);
+    while (USART_GetFlagStatus(USART1, USART_FLAG_TC) == RESET)
+        ;
+    USART_ClearFlag(USART1, USART_FLAG_TC);
 }
 
 void usart_receive_register(receivecallback_t callback)
@@ -131,19 +172,13 @@ void USART1_IRQHandler(void)
     }
 }
 
-void usart_sendcomplete_register(sendcompletecallback_t callback)
-{
-    sendcomplete_callback = callback;
-}
-
 void DMA2_Stream7_IRQHandler(void)
 {
     if (DMA_GetFlagStatus(DMA2_Stream7, DMA_FLAG_TCIF7) != RESET)
     {
-        if (sendcomplete_callback)
-        {
-            sendcomplete_callback();
-        }
+        BaseType_t pxHigherPriorityTaskWoken;
+        xSemaphoreGiveFromISR(write_async_semaphore, &pxHigherPriorityTaskWoken);
+        portYIELD_FROM_ISR(pxHigherPriorityTaskWoken);
         DMA_ClearITPendingBit(DMA2_Stream7, DMA_IT_TCIF7);
     }
 }
