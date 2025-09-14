@@ -1,23 +1,21 @@
-#ifndef RTC_H
-#define RTC_H
+#ifndef __RTC_H__
+#define __RTC_H__
 
 #include <stdint.h>
-#include <stdbool.h>
 
 typedef struct
 {
-  uint16_t year;  // 1970-2099
-  uint8_t month;  // 1-12
-  uint8_t day;    // 1-31
-  uint8_t hour;   // 0-23
-  uint8_t minute; // 0-59
-  uint8_t second; // 0-59
-} rtc_date_t;
+  uint16_t year;
+  uint8_t month;
+  uint8_t day;
+  uint8_t hour;
+  uint8_t minute;
+  uint8_t second;
+  uint8_t weekday;
+} rtc_date_time_t;
 
 void rtc_init(void);
-void rtc_set_date(rtc_date_t *date);
-void rtc_get_date(rtc_date_t *date);
-void rtc_set_timestamp(uint32_t timestamp);
-void rtc_get_timestamp(uint32_t *timestamp);
+void rtc_set_time(const rtc_date_time_t *date_time);
+void rtc_get_time(rtc_date_time_t *date_time);
 
-#endif // RTC_H
+#endif /* __RTC_H__ */
